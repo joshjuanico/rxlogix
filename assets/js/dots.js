@@ -4,7 +4,8 @@
   const cv = host.querySelector('canvas'), labels = host.querySelector('.labels'), ja = document.body.dataset.lang === 'ja';
   const still = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia('(max-width: 1080px)').matches;
   const gl = cv.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true });
-  if (!gl) { host.hidden = true; return; }
+  const flat = () => { const i = new Image(); i.src = host.dataset.still; i.alt = ''; host.replaceChildren(i); document.querySelector('[data-pause]').hidden = true; };
+  if (!gl) return flat();
   const N = small ? 5200 : 9800, GA = Math.PI * (3 - Math.sqrt(5));
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -82,6 +83,6 @@
   host.parentElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const r = host.getBoundingClientRect(); want = [(e.clientX - r.left) / r.width - .5, .5 - (e.clientY - r.top) / r.height]; } });
   const pb = document.querySelector('[data-pause]'); if (still.matches) pb.hidden = true; pb.onclick = () => { paused = !paused; pb.setAttribute('aria-pressed', paused); wake(); };
   new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) wake(); }).observe(host); document.addEventListener('visibilitychange', wake); new ResizeObserver(size).observe(host);
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); host.hidden = true; });
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); flat(); });
   load(0, 0); size(); wake(); window.rxField = { show, S };
 })();
